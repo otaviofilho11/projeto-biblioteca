@@ -4,6 +4,10 @@ const db = require('../connection/config/database');
 //get
 const acessarLivros = async(req,res) => {
 
+if(req.query.autor !== undefined || req.query.nome !== undefined){
+    return acessarLivrosAutorNome(req,res);
+}
+
 try {
     const [livros] = await db.query(
         `
@@ -44,60 +48,10 @@ return res.status(200).json(livros);
     }
 };
 
-const acessarLivroAutor = async(req,res) => {
-
-const {autor} = req.body;
-
-if(!autor || typeof autor !== "string" || autor.trim() === ''){
-    return res.status(400).json({message:"Autor Não Encontrado!"});
-}
-
-try{
-        const [livros] = await db.query(
-        `
-        SELECT * FROM livros
-        WHERE autor = ?
-        `,[autor]
-        );
-
-        if(livros.length === 0) {
-            return res.status(404).json({message:"Erro Ao Buscar Livro"});
-        }
-
-        return res.status(200).json(livros);
-
-} catch(erro){
-        return res.status(500).json({message:"Erro Ao Buscar Livro"});
-    }
-};
-
-const acessarLivroNome = async(req,res) => {
-
-const {nome} = req.query;
-
-if(!nome || typeof nome !== 'string' || nome.trim() == ''){
-    return res.status(400).json({message:"Erro ao buscar o livro!"});
-}
-
-try{
-
-const [livros] = await db.query(
-    `
-    SELECT * FROM livros
-    WHERE nome = ?
-    `,[nome]
-    );
-
-    if(livros.length === 0){
-        return res.status(404).json({message:"Livro Não Encontrado!"});
-    }
-
-    return res.status(200).json(livros);
+const acessarLivrosAutorNome = async(req,res) => {
     
-} catch {
-    return res.status(500).json({message:"Erro Ao buscar Livro"});
-    }
 }
+    
 
 //post
 const adicionarLivro = async(req,res) => {
@@ -128,6 +82,12 @@ try{
         `,[nome.trim(),autor.trim(),estoque]
     );
 
+    if(livros.affectedRows === 0){
+        return res.status(500).json({
+            message:"Erro ao adicionar livro"
+        });
+    }
+
     return res.status(201).json({
        message:"Livro Adicionado Com Sucesso!", 
     });
@@ -157,7 +117,7 @@ try{
     const [livros] = await db.query(
         `
         UPDATE livros
-        SET ?,?,?
+        SET nome = ?, autor = ?, estoque = ?
         WHERE id_livro = ?
         `,[nome.trim(),autor.trim(),estoque.trim(),id]
     );
@@ -202,10 +162,9 @@ try{
 
 module.exports = {
     acessarLivros,
+    acessarLivrosAutorNome,
     acessarLivroId,
-    acessarLivroAutor,
-    acessarLivroNome,
     adicionarLivro,
     atualizarLivro,
     deletarLivro
-};
+}

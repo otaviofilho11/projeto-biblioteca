@@ -4,7 +4,7 @@ const PORT = 3000;
 app.use(express.json());
 
 //rotas
-const livroRoutes = require('./routes/livroRoutes');
+const livroRoutes = require('./src/routes/livroRoutes');
 app.use(livroRoutes);
 
 app.listen(PORT, () => {
