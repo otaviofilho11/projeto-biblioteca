@@ -119,27 +119,113 @@ try{
     );
 
 if(usuarios.affectedRows === 0){
-    res.status(500).json({
+    return res.status(500).json({
         message:"Erro, nenhuma modificação feita"
     });
 
 return res.status(200).json(usuarios);
 }
     } catch(erro) {
-        res.status(500).json({
+        return res.status(500).json({
             message:"Erro ao cadastrar usuario"
         });
     }
 }
 
 const atualizarUsuario = async(req,res) => {
-    
+
+    const {id} = req.params;
+    const idNumerico = Number(id);
+    const {nome,carteirinha} = req.body;
+    const carteirinhaNumerico = Number(carteirinha);
+
+    if(!id || id <= 0 || id === '' || isNaN(idNumerico)){
+        res.status(400).json({
+            message:"Id inválido"
+        });
+    }
+
+    if(!nome || typeof nome !== 'string' || nome.trim() === ''){
+
+        res.status(400).json({
+            message:"Nome inválido"
+        });
+    }
+
+    if(!carteirinha || carteirinha > 1 && carteirinha < 0 || isNaN(carteirinhaNumerico)){
+        res.status(400).json({
+            message:"Carteirinha inválida"
+        });
+    }
+
+try{
+
+    const [usuarios] = await db.query(
+        `
+        UPDATE usuarios
+        SET nome = ?,
+        carteirinha = ?
+        WHERE id = ?
+        `,[nome,carteirinhaNumerico,idNumerico]
+    );
+
+    if(usuarios.affectedRows === 0){
+        
+        return res.status(500).json({
+            message:"Erro na requisição"
+        });
+    }
+
+    } catch (erro) {
+        
+        return res.status(500).json({
+            message:"Erro na requisição"
+        });
+    }
+}
+
+const deletarUsuario = async(req,res) => {
+   
+    const {id} = req.params;
+    const idNumerico = Number(id);
+
+    if(!id ||isNaN(idNumerico) || id <= 0){
+        return res.status(400).json({
+            message:"Id inválido"
+        });
+    }
+
+try {
+
+    const [usuarios] = await db.query(
+        `
+        DELETE from usuarios
+        WHERE id = ?
+        `,[id]
+    );
+
+    if(usuarios.affectedRows === 0){
+        return res.status.json({
+            message:"Erro, nenhum usuario alterado!"
+        });
+    }
+
+    return res.status(200).json(usuarios);
+
+    } catch (erro) {
+
+        return res.status(500).json({
+            message:"Falha na requisição"
+        });
+    }
 }
 
 module.exports = {
 
     acessarUsuarios,
     acessarUsuariosId,
-    acessarUsuariosNome
+    acessarUsuariosNome,
+    adicionarUsuario,
+    atualizarUsuario
 
 };
