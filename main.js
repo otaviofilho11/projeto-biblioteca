@@ -7,6 +7,9 @@ app.use(express.json());
 const livroRoutes = require('./src/routes/livroRoutes');
 app.use(livroRoutes);
 
+const emprestimoRoutes = require('./src/routes/emprestimoRoutes');
+app.use(emprestimoRoutes);
+
 app.listen(PORT, () => {
     console.log(`Servidor Rodando -> http://localhost:${PORT}`);
 });

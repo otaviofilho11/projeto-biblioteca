@@ -1,6 +1,21 @@
 const db = require('../connection/config/database');
 
-//get
+const validarId = (id) =>
+    id !== undefined &&
+    id !== null &&
+    String(id).trim() !== '' &&
+    Number.isInteger(Number(id)) &&
+    Number(id) > 0;
+const validarNome = (nome) => typeof nome === 'string' && nome.trim() !== '';
+const validarCarteirinha = (carteirinha) =>
+    carteirinha !== undefined &&
+    carteirinha !== null &&
+    carteirinha !== '' &&
+    Number.isInteger(Number(carteirinha)) &&
+    Number(carteirinha) >= 0 &&
+    Number(carteirinha) <= 1;
+
+
 const acessarUsuarios = async(req,res) => {
 
 try{
@@ -14,21 +29,18 @@ const [usuarios] = await db.query(
 return res.status(200).json(usuarios);
 
 } catch(erro) {
-        res.status(500).json({message:"Erro Na Consulta"});
+        res.status(500).json({message:"Erro ao consultar os usuários"});
         console.error(`ERro na consulta:${erro}`);    
     }
 }
 
 const acessarUsuariosId = async(req,res) => {
-// usar id numerico para caso vier uma string vazia nao dar falso positivo
 
     const {id} = req.params;
-    const idNumerico = Number(id);
-
-    if(!id || isNaN(idNumerico) || id >= 0){
+    if (!validarId(id)) {
 
         return res.status(400).json({
-            message:"Id inválido!"
+            message:"Id inválido"
         });
     }
 
@@ -59,7 +71,7 @@ const acessarUsuariosNome = async(req,res) => {
 
 const {nome} = req.query;
 
-    if(!nome || typeof nome != 'string' || nome.trim() === ''){
+    if (!validarNome(nome)) {
         return res.status(400).json({
             message:"Nome inválido"
         });
@@ -83,7 +95,7 @@ if(usuarios.length === 0){
 return res.status(200).json(usuarios);
 
 } catch(erro){
-        return res.status(500).json({message:"erro ao buscar no banco"});
+        return res.status(500).json({message:"Erro ao buscar no banco"});
     }   
 }
 
@@ -94,19 +106,15 @@ const adicionarUsuario = async(req,res) => {
 const {nome,carteirinha} = req.body;
 const carteirinhaNumerico = Number(carteirinha);
 
-if(!nome || typeof nome !== 'string' || nome.trim() === ''){
+if (!validarNome(nome)) {
         return res.status(400).json({
             message:"Nome inválido"
         });
     }
 
-if( carteirinhaNumerico === undefined         ||
-    carteirinhaNumerico === null ||
-    isNaN(carteirinhaNumerico)  ||
-    carteirinhaNumerico != 0 && carteirinhaNumerico !=1
-){
+if (!validarCarteirinha(carteirinha)) {
 
-    return res.status(400).json({message:"Numero da carteirinha Inválida"});
+    return res.status(400).json({message:"Número da carteirinha inválido"});
 
     }
 
@@ -127,7 +135,7 @@ return res.status(200).json(usuarios);
 }
     } catch(erro) {
         return res.status(500).json({
-            message:"Erro ao cadastrar usuario"
+            message:"Erro ao cadastrar o usuário"
         });
     }
 }
@@ -139,21 +147,21 @@ const atualizarUsuario = async(req,res) => {
     const {nome,carteirinha} = req.body;
     const carteirinhaNumerico = Number(carteirinha);
 
-    if(!id || id <= 0 || id === '' || isNaN(idNumerico)){
-        res.status(400).json({
+    if (!validarId(id)) {
+        return res.status(400).json({
             message:"Id inválido"
         });
     }
 
-    if(!nome || typeof nome !== 'string' || nome.trim() === ''){
+    if (!validarNome(nome)) {
 
-        res.status(400).json({
+        return res.status(400).json({
             message:"Nome inválido"
         });
     }
 
-    if(!carteirinha || carteirinha > 1 && carteirinha < 0 || isNaN(carteirinhaNumerico)){
-        res.status(400).json({
+    if (!validarCarteirinha(carteirinha)) {
+        return res.status(400).json({
             message:"Carteirinha inválida"
         });
     }
@@ -187,9 +195,8 @@ try{
 const deletarUsuario = async(req,res) => {
    
     const {id} = req.params;
-    const idNumerico = Number(id);
 
-    if(!id ||isNaN(idNumerico) || id <= 0){
+    if (!validarId(id)) {
         return res.status(400).json({
             message:"Id inválido"
         });
@@ -206,7 +213,7 @@ try {
 
     if(usuarios.affectedRows === 0){
         return res.status.json({
-            message:"Erro, nenhum usuario alterado!"
+            message:"Erro, nenhum usuário alterado"
         });
     }
 
@@ -226,6 +233,7 @@ module.exports = {
     acessarUsuariosId,
     acessarUsuariosNome,
     adicionarUsuario,
-    atualizarUsuario
+    atualizarUsuario,
+    deletarUsuario
 
 };

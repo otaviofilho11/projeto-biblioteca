@@ -1,7 +1,21 @@
 const { type } = require('node:os');
 const db = require('../connection/config/database');
 
-//get
+const validarId = (id) =>
+    id !== undefined &&
+    id !== null &&
+    String(id).trim() !== '' &&
+    Number.isInteger(Number(id)) &&
+    Number(id) > 0;
+const validarNome = (nome) => typeof nome === 'string' && nome.trim() !== '';
+const validarAutor = (autor) => typeof autor === 'string' && autor.trim() !== '';
+const validarEstoque = (estoque) =>
+    estoque !== undefined &&
+    estoque !== null &&
+    estoque !== '' &&
+    Number.isInteger(Number(estoque)) &&
+    Number(estoque) >= 0;
+
 const acessarLivros = async(req,res) => {
 
 if(req.query.autor !== undefined || req.query.nome !== undefined){
@@ -19,7 +33,7 @@ return res.status(200).json(livros);
 
 }  catch (erro){
      return res.status(500).json({
-            message:"Erro Ao Acessar Os Livros"
+            message:"Erro ao acessar os livros"
         });
     }
 };
@@ -36,14 +50,14 @@ try{
     )
 
 if(livros.length === 0){
-    return res.status(404).json({message:"Livro Não Encontrado"});
+    return res.status(404).json({message:"Livro não encontrado"});
 }
 
 return res.status(200).json(livros);
   
     } catch(erro){
         return res.status(500).json({
-            message:"Erro Ao Buscar O Livro"
+            message:"Erro ao buscar o livro"
         });
     }
 };
@@ -58,20 +72,16 @@ const adicionarLivro = async(req,res) => {
 
 const {nome,autor,estoque} = req.body;
 
-if(!nome || typeof nome !== 'string' || nome.trim() === ''){
-    return res.status(400).json({message:"Nome Inválido!"});
+if (!validarNome(nome)) {
+    return res.status(400).json({message:"Nome inválido"});
 }
 
-if(!autor || typeof autor !== 'string' || autor.trim() === ''){
-    return res.status(400).json({message:"Autor Inválido!"});
+if (!validarAutor(autor)) {
+    return res.status(400).json({message:"Autor inválido"});
 }
 
-if(estoque === undefined 
-  || isNaN(Number(estoque)) 
-  || estoque<0
-  || !Number.isInteger(estoque)
-) {
-    return res.status(400).json({message:"Estoque Inválido!"});
+if (!validarEstoque(estoque)) {
+    return res.status(400).json({message:"Estoque inválido"});
 }
 
 try{
@@ -84,17 +94,17 @@ try{
 
     if(livros.affectedRows === 0){
         return res.status(500).json({
-            message:"Erro ao adicionar livro"
+            message:"Erro ao adicionar o livro"
         });
     }
 
     return res.status(201).json({
-       message:"Livro Adicionado Com Sucesso!", 
+       message:"Livro adicionado com sucesso", 
     });
 
         } catch(erro) {
             return res.status(500).json({
-            message:"Erro Ao Adicionar Livro"
+            message:"Erro ao adicionar o livro"
         });
     }
 }
@@ -104,13 +114,13 @@ const atualizarLivro = async(req,res) => {
 const {nome,autor,estoque} = req.body;
 const {id} = req.params;
 
-if(!id || isNaN(Number(id))) return res.status(400).json({message:"ID Inválido"});
+if (!validarId(id)) return res.status(400).json({message:"Id inválido"});
 
-if(!nome || typeof nome !== 'string' || nome.trim() === '') return res.status(400).json({message:"Nome Inválido"});
+if (!validarNome(nome)) return res.status(400).json({message:"Nome inválido"});
 
-if(!autor || typeof autor !== 'string' || autor.trim() === '') return res.status(400).json({message:"Autor Inválido"});
+if (!validarAutor(autor)) return res.status(400).json({message:"Autor inválido"});
 
-if(!estoque || isNaN(Number(estoque)) || estoque<0) return res.status(400).json({message:"Estoque Inválido"});
+if (!validarEstoque(estoque)) return res.status(400).json({message:"Estoque inválido"});
 
 try{
 
@@ -126,7 +136,7 @@ try{
     
 } catch(erro){
 
-        return res.status(500).json({message:"Erro Ao Atualizar o Livro"});
+        return res.status(500).json({message:"Erro ao atualizar o livro"});
     }
 }
 
@@ -134,7 +144,7 @@ const deletarLivro = async(req,res) => {
 
 const {id} = req.params;
 
-if(!id || isNaN(Number(id))) return res.status(400).json({message:"ID Inválido"});
+if (!validarId(id)) return res.status(400).json({message:"Id inválido"});
 
 try{
 
@@ -146,17 +156,17 @@ try{
     );
 
     if(livros.affectedRows === 0){
-        return res.status(404).json({message:"Livro Não Encontrado!"});
+        return res.status(404).json({message:"Livro não encontrado"});
     }
 
     return res.status(200).json({
-        message:"O livro foi deletado Com Sucesse!",
+        message:"Livro deletado com sucesso",
         id:id}
     );
 
 } catch (erro) {
 
-        return res.status(500).json({message:"Erro Ao Deletar O livro!"});
+        return res.status(500).json({message:"Erro ao deletar o livro"});
     }
 }
 
